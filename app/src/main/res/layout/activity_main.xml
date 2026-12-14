@@ -7,25 +7,11 @@
     android:padding="24dp">
 
     <TextView
-        android:id="@+id/stepText"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="0"
-        android:textSize="72sp"
-        android:textStyle="bold" />
-
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="steps"
-        android:textSize="20sp" />
-
-    <TextView
         android:id="@+id/distanceText"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
-        android:textSize="32sp" />
+        android:textSize="56sp" />
 
     <TextView
         android:id="@+id/statusText"
@@ -33,6 +19,13 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="24dp"
         android:gravity="center" />
+
+    <Button
+        android:id="@+id/startButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:text="Start" />
 
     <Button
         android:id="@+id/resetButton"

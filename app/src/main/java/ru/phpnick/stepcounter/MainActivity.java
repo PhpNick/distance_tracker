@@ -1,111 +1,105 @@
 package ru.phpnick.stepcounter;
 
+import android.Manifest;
 import android.app.Activity;
+import android.content.Intent;
 import android.content.SharedPreferences;
-import android.hardware.Sensor;
-import android.hardware.SensorEvent;
-import android.hardware.SensorEventListener;
-import android.hardware.SensorManager;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
-import android.os.SystemClock;
-import android.view.WindowManager;
+import android.widget.Button;
 import android.widget.TextView;
 import java.util.Locale;
 
-public class MainActivity extends Activity implements SensorEventListener {
+public class MainActivity extends Activity
+        implements SharedPreferences.OnSharedPreferenceChangeListener {
 
-    private static final float THRESHOLD = 1.5f;  // lower = more sensitive
-    private static final long MIN_STEP_MS = 300;  // shortest time between steps
-    private static final long MAX_STEP_MS = 1500; // longer pause = walking stopped
-    private static final int STEPS_TO_START = 6;  // steps in a row before counting
-    private static final float STEP_METERS = 0.7f; // your step length
+    private static final int REQUEST_LOCATION = 1;
 
-    private SensorManager sensorManager;
-    private Sensor accelerometer;
     private SharedPreferences prefs;
-    private TextView stepText;
     private TextView distanceText;
     private TextView statusText;
-
-    private int steps;
-    private float average = SensorManager.GRAVITY_EARTH;
-    private boolean abovePeak;
-    private long lastStepTime;
-    private int streak;
+    private Button startButton;
+    private boolean tracking;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
-        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
-        stepText = findViewById(R.id.stepText);
-        statusText = findViewById(R.id.statusText);
         distanceText = findViewById(R.id.distanceText);
+        statusText = findViewById(R.id.statusText);
+        startButton = findViewById(R.id.startButton);
+        prefs = getSharedPreferences("distance", MODE_PRIVATE);
 
-        prefs = getSharedPreferences("steps", MODE_PRIVATE);
-        steps = prefs.getInt("steps", 0);
-        show();
-
-        sensorManager = (SensorManager) getSystemService(SENSOR_SERVICE);
-        accelerometer = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
-
-        findViewById(R.id.resetButton).setOnClickListener(v -> {
-            steps = 0;
-            save();
+        startButton.setOnClickListener(v -> {
+            if (tracking) {
+                stopService(new Intent(this, TrackingService.class));
+                tracking = false;
+                show();
+            } else if (hasPermission()) {
+                startTracking();
+            } else {
+                requestPermissions(new String[]{
+                        Manifest.permission.ACCESS_FINE_LOCATION,
+                        Manifest.permission.ACCESS_COARSE_LOCATION}, REQUEST_LOCATION);
+            }
         });
+
+        findViewById(R.id.resetButton).setOnClickListener(v ->
+                prefs.edit().putFloat("meters", 0f).apply());
+    }
+
+    private boolean hasPermission() {
+        return checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)
+                == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private void startTracking() {
+        Intent intent = new Intent(this, TrackingService.class);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            startForegroundService(intent);
+        } else {
+            startService(intent);
+        }
+        tracking = true;
+        show();
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
+        super.onRequestPermissionsResult(requestCode, permissions, results);
+        if (requestCode != REQUEST_LOCATION) return;
+        if (hasPermission()) {
+            startTracking();
+        } else {
+            statusText.setText("Allow precise location");
+        }
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        boolean listening = accelerometer != null && sensorManager.registerListener(
-                this, accelerometer, SensorManager.SENSOR_DELAY_GAME);
-        statusText.setText(listening ? "Start walking!" : "No accelerometer available");
+        tracking = TrackingService.running;
+        prefs.registerOnSharedPreferenceChangeListener(this);
+        show();
     }
 
     @Override
     protected void onPause() {
         super.onPause();
-        sensorManager.unregisterListener(this);
+        prefs.unregisterOnSharedPreferenceChangeListener(this);
     }
 
     @Override
-    public void onSensorChanged(SensorEvent event) {
-        float x = event.values[0], y = event.values[1], z = event.values[2];
-        float strength = (float) Math.sqrt(x * x + y * y + z * z);
-        average = 0.9f * average + 0.1f * strength;
-        float change = strength - average;
-
-        long now = SystemClock.elapsedRealtime();
-        if (!abovePeak && change > THRESHOLD && now - lastStepTime > MIN_STEP_MS) {
-            abovePeak = true;
-            streak = (now - lastStepTime <= MAX_STEP_MS) ? streak + 1 : 1;
-            lastStepTime = now;
-            if (streak == STEPS_TO_START) {
-                steps += STEPS_TO_START;  // add the steps we held back
-                save();
-            } else if (streak > STEPS_TO_START) {
-                steps++;
-                save();
-            }
-        } else if (change < 0) {
-            abovePeak = false;
-        }
+    public void onSharedPreferenceChanged(SharedPreferences p, String key) {
+        show();
     }
 
     private void show() {
-        stepText.setText(String.valueOf(steps));
-        float km = steps * STEP_METERS / 1000f;
-        distanceText.setText(String.format(Locale.getDefault(), "%.2f km", km));
-    }
-
-    private void save() {
-        show();
-        prefs.edit().putInt("steps", steps).apply();
-    }
-
-    @Override
-    public void onAccuracyChanged(Sensor sensor, int accuracy) {
+        distanceText.setText(String.format(Locale.getDefault(), "%.2f km",
+                prefs.getFloat("meters", 0f) / 1000f));
+        statusText.setText(tracking ? prefs.getString("status", "Starting...") : "Press Start");
+        startButton.setText(tracking ? "Stop" : "Start");
     }
 }
