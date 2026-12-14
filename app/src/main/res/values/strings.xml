@@ -1,3 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">stepcounter</string>
+    <string name="app_name">Distance Tracker</string>
+    <string name="distance">%.2f km</string>
+    <string name="start">Start</string>
+    <string name="stop">Stop</string>
+    <string name="reset">Reset</string>
+    <string name="press_start">Press Start</string>
+    <string name="starting">Starting...</string>
+    <string name="allow_location">Allow precise location</string>
+    <string name="waiting">Waiting for satellite signal...</string>
+    <string name="weak">Weak satellite signal</string>
+    <string name="unavailable">Satellite not available</string>
+    <string name="turn_on">Turn on location</string>
+    <string name="tracking">Tracking</string>
+    <string name="measuring">Measuring distance</string>
 </resources>

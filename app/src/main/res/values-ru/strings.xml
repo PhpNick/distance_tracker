@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Трекер расстояния</string>
+    <string name="distance">%.2f км</string>
+    <string name="start">Старт</string>
+    <string name="stop">Стоп</string>
+    <string name="reset">Сброс</string>
+    <string name="press_start">Нажмите «Старт»</string>
+    <string name="starting">Запуск...</string>
+    <string name="allow_location">Разрешите точное местоположение</string>
+    <string name="waiting">Ожидание сигнала спутника...</string>
+    <string name="weak">Слабый сигнал спутника</string>
+    <string name="unavailable">Спутник недоступен</string>
+    <string name="turn_on">Включите геолокацию</string>
+    <string name="tracking">Идёт измерение</string>
+    <string name="measuring">Измерение расстояния</string>
+</resources>

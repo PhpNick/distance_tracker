@@ -42,9 +42,9 @@ public class TrackingService extends Service implements LocationListener {
                     LocationManager.GPS_PROVIDER, 1000, 0, this);
             running = true;
             setStatus(locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)
-                    ? "Waiting for satellite signal..." : "Turn on location");
+                    ? getString(R.string.waiting) : getString(R.string.turn_on));
         } catch (SecurityException | IllegalArgumentException e) {
-            setStatus("Satellite not available");
+            setStatus(getString(R.string.unavailable));
             stopSelf();
         }
         return START_NOT_STICKY;
@@ -54,7 +54,7 @@ public class TrackingService extends Service implements LocationListener {
         Notification.Builder builder;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             getSystemService(NotificationManager.class).createNotificationChannel(
-                    new NotificationChannel(CHANNEL, "Tracking",
+                    new NotificationChannel(CHANNEL, getString(R.string.tracking),
                             NotificationManager.IMPORTANCE_LOW));
             builder = new Notification.Builder(this, CHANNEL);
         } else {
@@ -62,7 +62,7 @@ public class TrackingService extends Service implements LocationListener {
         }
         PendingIntent open = PendingIntent.getActivity(this, 0,
                 new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
-        return builder.setContentTitle("Measuring distance")
+        return builder.setContentTitle(getString(R.string.measuring))
                 .setSmallIcon(android.R.drawable.ic_menu_mylocation)
                 .setContentIntent(open)
                 .build();
@@ -71,10 +71,10 @@ public class TrackingService extends Service implements LocationListener {
     @Override
     public void onLocationChanged(Location location) {
         if (!location.hasAccuracy() || location.getAccuracy() > MAX_ACCURACY) {
-            setStatus("Weak satellite signal");
+            setStatus(getString(R.string.weak));
             return;
         }
-        setStatus("Tracking");
+        setStatus(getString(R.string.tracking));
         if (lastLocation == null) {
             lastLocation = location;
             return;
@@ -93,12 +93,12 @@ public class TrackingService extends Service implements LocationListener {
 
     @Override
     public void onProviderEnabled(String provider) {
-        setStatus("Waiting for satellite signal...");
+        setStatus(getString(R.string.waiting));
     }
 
     @Override
     public void onProviderDisabled(String provider) {
-        setStatus("Turn on location");
+        setStatus(getString(R.string.turn_on));
         lastLocation = null;
     }
 

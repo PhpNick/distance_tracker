@@ -73,7 +73,7 @@ public class MainActivity extends Activity
         if (hasPermission()) {
             startTracking();
         } else {
-            statusText.setText("Allow precise location");
+            statusText.setText(R.string.allow_location);
         }
     }
 
@@ -97,9 +97,10 @@ public class MainActivity extends Activity
     }
 
     private void show() {
-        distanceText.setText(String.format(Locale.getDefault(), "%.2f km",
+        distanceText.setText(String.format(Locale.getDefault(), getString(R.string.distance),
                 prefs.getFloat("meters", 0f) / 1000f));
-        statusText.setText(tracking ? prefs.getString("status", "Starting...") : "Press Start");
-        startButton.setText(tracking ? "Stop" : "Start");
+        statusText.setText(tracking ? prefs.getString("status", getString(R.string.starting))
+                : getString(R.string.press_start));
+        startButton.setText(tracking ? R.string.stop : R.string.start);
     }
 }

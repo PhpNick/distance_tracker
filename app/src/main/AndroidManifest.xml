@@ -8,7 +8,7 @@
 
     <application
         android:allowBackup="true"
-        android:label="Distance Tracker"
+        android:label="@string/app_name"
         android:theme="@android:style/Theme.Material.Light.DarkActionBar">
 
         <activity
